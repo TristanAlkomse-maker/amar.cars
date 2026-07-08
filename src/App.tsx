@@ -11,6 +11,7 @@ import BookingModal from './components/BookingModal';
 import InventoryDrawer from './components/InventoryDrawer';
 import SearchSection from './components/SearchSection';
 import { fetchCars, addCar, updateCar, deleteCar } from './lib/carsService';
+import { isAdminLoggedIn, watchAdminAuth } from './lib/authService';
 import { Car as CarType } from './types';
 
 export default function App() {
@@ -25,6 +26,16 @@ export default function App() {
   const [cars, setCars] = useState<CarType[]>([]);
   const [isLoading, setIsLoading] = useState(true);   // هل ما زلنا نحمّل البيانات؟
   const [loadError, setLoadError] = useState('');      // رسالة خطأ إن فشل التحميل
+
+  // هل المشرف مسجّل دخوله؟ نستخدمها لإظهار/إخفاء أزرار الإدارة (حذف/تعديل)
+  const [isAdmin, setIsAdmin] = useState(false);
+
+  // عند فتح الموقع: نتحقق من وجود جلسة مشرف، ونراقب أي تغيّر لاحق (دخول/خروج)
+  useEffect(() => {
+    isAdminLoggedIn().then(setIsAdmin);
+    const unsubscribe = watchAdminAuth(setIsAdmin);
+    return unsubscribe; // إلغاء المراقبة عند إغلاق المكوّن
+  }, []);
 
   // نحمّل السيارات من قاعدة البيانات مرة واحدة عند فتح الموقع
   const loadCars = async () => {
@@ -337,6 +348,7 @@ export default function App() {
           onSelectCar={handleSelectCarForTestDrive} 
           isAdminOpen={isAdminOpen}
           setIsAdminOpen={setIsAdminOpen}
+          isAdmin={isAdmin}
         />
       )}
 

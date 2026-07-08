@@ -28,3 +28,15 @@ export async function isAdminLoggedIn(): Promise<boolean> {
   const { data } = await supabase.auth.getSession();
   return data.session !== null;
 }
+
+// ==========================================================================
+// مراقبة تغيّر حالة الدخول (يستدعى callback عند كل دخول أو خروج)
+// نستخدمها لتحديث الواجهة فوراً: إظهار/إخفاء أزرار الإدارة
+// ترجع دالة لإلغاء الاشتراك عند تنظيف المكوّن
+// ==========================================================================
+export function watchAdminAuth(callback: (isLoggedIn: boolean) => void): () => void {
+  const { data } = supabase.auth.onAuthStateChange((_event, session) => {
+    callback(session !== null);
+  });
+  return () => data.subscription.unsubscribe();
+}

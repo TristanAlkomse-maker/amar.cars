@@ -13,6 +13,7 @@ interface SearchSectionProps {
   onSelectCar: (car: Car) => void;
   isAdminOpen?: boolean;
   setIsAdminOpen?: (open: boolean) => void;
+  isAdmin?: boolean; // هل المشرف مسجّل دخوله؟ يتحكم بظهور أزرار الحذف والتعديل
 }
 
 export default function SearchSection({
@@ -23,6 +24,7 @@ export default function SearchSection({
   onSelectCar,
   isAdminOpen: externalIsAdminOpen,
   setIsAdminOpen: externalSetIsAdminOpen,
+  isAdmin = false,
 }: SearchSectionProps) {
   // Filter States
   const [selectedBrand, setSelectedBrand] = useState<string>('all');
@@ -679,23 +681,25 @@ export default function SearchSection({
                     {car.price}
                   </span>
 
-                  {/* زر الحذف — يظهر لكل السيارات (كلها الآن في قاعدة البيانات) */}
-                  <button
-                    onClick={async (e) => {
-                      e.stopPropagation();
-                      if (confirm('هل أنت متأكد من حذف هذا العرض من المعرض؟')) {
-                        try {
-                          await onDeleteCar(car.id);
-                        } catch (err: any) {
-                          alert(err.message || 'تعذّر حذف العرض. تأكد من تسجيل دخولك كمشرف.');
+                  {/* زر الحذف — يظهر فقط للمشرف المسجّل دخوله */}
+                  {isAdmin && (
+                    <button
+                      onClick={async (e) => {
+                        e.stopPropagation();
+                        if (confirm('هل أنت متأكد من حذف هذا العرض من المعرض؟')) {
+                          try {
+                            await onDeleteCar(car.id);
+                          } catch (err: any) {
+                            alert(err.message || 'تعذّر حذف العرض. تأكد من تسجيل دخولك كمشرف.');
+                          }
                         }
-                      }
-                    }}
-                    className="absolute bottom-4 left-4 bg-red-600 hover:bg-red-700 p-2 text-white rounded-full shadow-lg transition-all"
-                    title="حذف العرض"
-                  >
-                    <Trash className="w-4 h-4" />
-                  </button>
+                      }}
+                      className="absolute bottom-4 left-4 bg-red-600 hover:bg-red-700 p-2 text-white rounded-full shadow-lg transition-all"
+                      title="حذف العرض"
+                    >
+                      <Trash className="w-4 h-4" />
+                    </button>
+                  )}
                 </div>
 
                 {/* Body details */}
