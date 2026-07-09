@@ -1,8 +1,8 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { Plus, ShieldCheck, Cpu, Gauge, Sparkles, AlertCircle, Trash, Calendar, Globe, Award, Car as CarIcon, Upload, Video, X, ChevronLeft, ChevronRight, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { Plus, ShieldCheck, Cpu, Gauge, Sparkles, AlertCircle, Trash, Calendar, Globe, Award, Car as CarIcon, Upload, Video, X, ChevronLeft, ChevronRight, Eye, EyeOff, Loader2, LogOut } from 'lucide-react';
 import { Car } from '../types';
 import { uploadMedia } from '../lib/carsService';
-import { signInAdmin } from '../lib/authService';
+import { signInAdmin, signOutAdmin } from '../lib/authService';
 
 interface SearchSectionProps {
   cars: Car[];
@@ -46,6 +46,7 @@ export default function SearchSection({
   const [adminTab, setAdminTab] = useState<'add' | 'edit'>('add');
   const [editingCarId, setEditingCarId] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);          // جاري حفظ السيارة؟
+  const [isSigningOut, setIsSigningOut] = useState(false);  // جاري تسجيل الخروج؟
 
   // هل اختار المستخدم "أخرى" في سنة الصنع؟ (لإظهار حقل الكتابة اليدوية)
   const [isCustomYear, setIsCustomYear] = useState(false);
@@ -85,15 +86,38 @@ export default function SearchSection({
     }
   };
 
+  // تسجيل خروج المشرف — ينهي الجلسة ويخفي أزرار الإدارة فوراً
+  const handleSignOut = async () => {
+    if (!confirm('هل تريد تسجيل الخروج من لوحة التحكم؟')) return;
+    setIsSigningOut(true);
+    try {
+      await signOutAdmin();
+      setIsPasswordVerified(false);
+      setIsAdminOpen(false); // نغلق اللوحة بعد الخروج
+    } catch (err) {
+      setAdminError('تعذّر تسجيل الخروج، حاول مرة أخرى.');
+    } finally {
+      setIsSigningOut(false);
+    }
+  };
+
   useEffect(() => {
     if (!isAdminOpen) {
+      // عند إغلاق اللوحة: ننظّف حقول النموذج فقط
+      // ملاحظة: لا نلمس الجلسة نفسها — المشرف يبقى مسجّلاً حتى يضغط "خروج"
       setAdminEmail('');
       setAdminPassword('');
-      setIsPasswordVerified(false);
       setShowPassword(false);
       setAdminError('');
     }
   }, [isAdminOpen]);
+
+  // إن كان المشرف مسجّلاً دخوله مسبقاً (جلسة محفوظة)، نتخطى شاشة الدخول
+  useEffect(() => {
+    if (isAdmin) {
+      setIsPasswordVerified(true);
+    }
+  }, [isAdmin]);
 
   // Top 30 popular brand lists in Libya + standard ones
   const [brandList, setBrandList] = useState<string[]>([
@@ -837,15 +861,44 @@ export default function SearchSection({
                   {adminTab === 'edit' ? 'لوحة التحكم (تعديل العروض)' : 'لوحة التحكم (إضافة عرض جديد)'}
                 </h3>
               </div>
-              <button
-                type="button"
-                onClick={handleCloseAdmin}
-                className="text-white/60 hover:text-white bg-white/5 hover:bg-white/10 px-3 py-1.5 rounded text-xs flex items-center gap-1.5 cursor-pointer"
-              >
-                <X className="w-3.5 h-3.5" />
-                <span>إغلاق</span>
-              </button>
+              <div className="flex items-center gap-2">
+                {/* زر تسجيل الخروج — يظهر فقط عند وجود جلسة مشرف نشطة */}
+                {isAdmin && (
+                  <button
+                    type="button"
+                    onClick={handleSignOut}
+                    disabled={isSigningOut}
+                    className="text-amber-500/90 hover:text-amber-400 bg-amber-500/10 hover:bg-amber-500/20 px-3 py-1.5 rounded text-xs flex items-center gap-1.5 cursor-pointer disabled:opacity-60 transition-all"
+                    title="تسجيل الخروج من لوحة التحكم"
+                  >
+                    {isSigningOut ? (
+                      <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                    ) : (
+                      <LogOut className="w-3.5 h-3.5" />
+                    )}
+                    <span>{isSigningOut ? 'جاري الخروج...' : 'خروج'}</span>
+                  </button>
+                )}
+                <button
+                  type="button"
+                  onClick={handleCloseAdmin}
+                  className="text-white/60 hover:text-white bg-white/5 hover:bg-white/10 px-3 py-1.5 rounded text-xs flex items-center gap-1.5 cursor-pointer"
+                >
+                  <X className="w-3.5 h-3.5" />
+                  <span>إغلاق</span>
+                </button>
+              </div>
             </div>
+
+            {/* مؤشر الحالة — يخبر المشرف أنه مسجّل دخوله حالياً */}
+            {isAdmin && (
+              <div className="flex items-center justify-end gap-2 bg-emerald-500/10 border border-emerald-500/20 rounded-sm py-2 px-3 mb-5" dir="rtl">
+                <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                <span className="text-xs text-emerald-400 font-bold font-amiri">
+                  أنت مسجّل دخولك كمشرف حالياً
+                </span>
+              </div>
+            )}
 
             {/* الخطوة 1: تسجيل دخول المشرف عبر Supabase */}
             {!isPasswordVerified ? (

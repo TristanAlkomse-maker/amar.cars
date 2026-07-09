@@ -91,6 +91,14 @@ export default function App() {
 
   return (
     <div id="home" className="relative min-h-screen bg-[#0b0b0c] text-[#f2efeb] flex flex-col justify-between overflow-x-hidden font-sans select-none">
+
+      {/* شارة عائمة: تذكّر المشرف بأنه مسجّل دخوله (تظهر في كل الصفحة) */}
+      {isAdmin && (
+        <div className="fixed bottom-4 right-4 z-40 flex items-center gap-2 bg-emerald-600/90 backdrop-blur-sm text-white py-2 px-3 rounded-full shadow-lg border border-emerald-400/30" dir="rtl">
+          <div className="w-2 h-2 rounded-full bg-white animate-pulse" />
+          <span className="text-[11px] font-bold font-amiri">وضع المشرف</span>
+        </div>
+      )}
       
       {/* 2. RECTILINEAR EXECUTIVE HEADER */}
       <header className="relative z-20 w-full max-w-none mx-auto px-8 md:px-16 py-6 md:py-8 flex items-center justify-between">
