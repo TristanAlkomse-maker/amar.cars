@@ -47,6 +47,21 @@ export default function SearchSection({
   const [editingCarId, setEditingCarId] = useState<string | null>(null);
   const [isSaving, setIsSaving] = useState(false);          // جاري حفظ السيارة؟
 
+  // هل اختار المستخدم "أخرى" في سنة الصنع؟ (لإظهار حقل الكتابة اليدوية)
+  const [isCustomYear, setIsCustomYear] = useState(false);
+
+  // السنة الحالية — تُحسب تلقائياً فلا نحتاج تحديث الكود كل عام
+  const currentYear = new Date().getFullYear();
+
+  // قائمة السنوات من الأحدث إلى 2000 (تُولّد تلقائياً)
+  const yearOptions = useMemo(() => {
+    const list: number[] = [];
+    for (let y = currentYear; y >= 2000; y--) {
+      list.push(y);
+    }
+    return list;
+  }, [currentYear]);
+
   const handleCloseAdmin = () => {
     setIsAdminOpen(false);
   };
@@ -167,7 +182,7 @@ export default function SearchSection({
   const [newCar, setNewCar] = useState({
     brand: '',
     model: '',
-    year: '2025',
+    year: String(new Date().getFullYear()),
     priceNumber: '',
     tagline: '',
     category: 'Supercar',
@@ -336,13 +351,12 @@ export default function SearchSection({
     });
   }, [cars, selectedBrand, selectedModel, yearFrom, yearTo, priceFrom, priceTo]);
 
-  // Available Years for dropdown Selection (from existing list or standard range)
+  // سنوات فلتر البحث: تجمع سنوات السيارات الفعلية + النطاق القياسي (2000 → الحالية)
+  // هكذا تظهر حتى السيارات الأقدم من 2000 إن أُضيفت يدوياً
   const availableYears = useMemo(() => {
     const years = Array.from(new Set(cars.map((c) => c.year)));
-    // add a standard list of years if list is too small
-    const standardYears = [2018, 2019, 2020, 2021, 2022, 2023, 2024, 2025, 2026];
-    return Array.from(new Set([...years, ...standardYears])).sort((a, b) => b - a);
-  }, [cars]);
+    return Array.from(new Set([...years, ...yearOptions])).sort((a, b) => b - a);
+  }, [cars, yearOptions]);
 
   // Reset all filters
   const handleResetFilters = () => {
@@ -361,7 +375,19 @@ export default function SearchSection({
     const finalBrand = (selectedFormBrand === 'other' ? customFormBrand.trim() : selectedFormBrand) || 'غير محدد';
     const finalModel = (selectedFormModel === 'other' ? customFormModel.trim() : selectedFormModel) || 'غير محدد';
     const priceNum = parseFloat(newCar.priceNumber) || 0;
-    const yearVal = parseInt(newCar.year, 10) || 2025;
+
+    // السنة: إن كانت مُدخلة يدوياً نتحقق من منطقيتها قبل الحفظ
+    const yearVal = parseInt(newCar.year, 10) || currentYear;
+    if (isCustomYear) {
+      if (!newCar.year.trim()) {
+        setAdminError('يرجى إدخال سنة الصنع.');
+        return;
+      }
+      if (yearVal < 1900 || yearVal > currentYear) {
+        setAdminError(`سنة الصنع يجب أن تكون بين 1900 و ${currentYear}.`);
+        return;
+      }
+    }
 
     // Default high-quality sport car image presets if empty
     const defaultImages = [
@@ -491,10 +517,11 @@ export default function SearchSection({
     }
     
     // Reset form
+    setIsCustomYear(false); // نعيد حقل السنة للوضع الافتراضي (قائمة منسدلة)
     setNewCar({
       brand: '',
       model: '',
-      year: '2025',
+      year: String(new Date().getFullYear()),
       priceNumber: '',
       tagline: '',
       category: 'Supercar',
@@ -891,7 +918,7 @@ export default function SearchSection({
                       setNewCar({
                         brand: '',
                         model: '',
-                        year: '2025',
+                        year: String(new Date().getFullYear()),
                         priceNumber: '',
                         tagline: '',
                         category: 'Supercar',
@@ -930,7 +957,7 @@ export default function SearchSection({
                       setNewCar({
                         brand: '',
                         model: '',
-                        year: '2025',
+                        year: String(new Date().getFullYear()),
                         priceNumber: '',
                         tagline: '',
                         category: 'Supercar',
@@ -974,6 +1001,10 @@ export default function SearchSection({
                         if (id) {
                           const carToEdit = cars.find(c => c.id === id);
                           if (carToEdit) {
+                            // إن كانت سنة السيارة خارج القائمة (أقدم من 2000)،
+                            // نفعّل وضع الإدخال اليدوي تلقائياً حتى تظهر السنة الصحيحة
+                            setIsCustomYear(!yearOptions.includes(carToEdit.year));
+
                             let mileageValue = '';
                             let mileageUnit = 'كم';
                             if (carToEdit.mileage) {
@@ -1029,7 +1060,7 @@ export default function SearchSection({
                           setNewCar({
                             brand: '',
                             model: '',
-                            year: '2025',
+                            year: String(new Date().getFullYear()),
                             priceNumber: '',
                             tagline: '',
                             category: 'Supercar',
@@ -1164,18 +1195,43 @@ export default function SearchSection({
                 </div>
 
                 <div className="grid grid-cols-2 gap-4">
-                  {/* Year */}
+                  {/* Year — قائمة من السنة الحالية حتى 2000، مع خيار "أخرى" للسنوات الأقدم */}
                   <div className="flex flex-col gap-1.5">
                     <label className="text-xs text-white/60 font-bold font-amiri">سنة الصنع (اختياري)</label>
                     <select
-                      value={newCar.year}
-                      onChange={(e) => setNewCar({ ...newCar, year: e.target.value })}
+                      value={isCustomYear ? 'other' : newCar.year}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        if (val === 'other') {
+                          // أظهر حقل الكتابة اليدوية وأفرغ القيمة ليكتبها المستخدم
+                          setIsCustomYear(true);
+                          setNewCar({ ...newCar, year: '' });
+                        } else {
+                          setIsCustomYear(false);
+                          setNewCar({ ...newCar, year: val });
+                        }
+                      }}
                       className="bg-white/5 border border-white/10 text-white rounded-sm py-2.5 px-3 outline-none focus:border-red-500 text-sm font-sans"
                     >
-                      {[2026, 2025, 2024, 2023, 2022, 2021, 2020, 2019, 2018].map((yr) => (
+                      {yearOptions.map((yr) => (
                         <option key={yr} className="bg-[#101010]" value={yr}>{yr}</option>
                       ))}
+                      <option className="bg-[#101010]" value="other">أخرى (أدخل السنة يدوياً)</option>
                     </select>
+
+                    {/* حقل الكتابة اليدوية — يظهر فقط عند اختيار "أخرى" */}
+                    {isCustomYear && (
+                      <input
+                        type="number"
+                        placeholder="مثال: 1995"
+                        min={1900}
+                        max={currentYear}
+                        value={newCar.year}
+                        onChange={(e) => setNewCar({ ...newCar, year: e.target.value })}
+                        className="bg-white/5 border border-amber-500/40 text-white rounded-sm py-2.5 px-3 outline-none focus:border-amber-500 text-sm font-sans mt-1"
+                        autoFocus
+                      />
+                    )}
                   </div>
 
                   {/* Price */}
