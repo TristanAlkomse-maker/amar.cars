@@ -7,6 +7,7 @@ import {
 import CountUpMetric from './components/CountUpMetric';
 import VideoModal from './components/VideoModal';
 import InventoryDrawer from './components/InventoryDrawer';
+import CarDetailsModal from './components/CarDetailsModal';
 import SearchSection from './components/SearchSection';
 import { fetchCars, addCar, updateCar, deleteCar } from './lib/carsService';
 import { isAdminLoggedIn, watchAdminAuth } from './lib/authService';
@@ -17,6 +18,9 @@ export default function App() {
   const [isVideoOpen, setIsVideoOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isAdminOpen, setIsAdminOpen] = useState(false);
+
+  // السيارة المعروضة في نافذة التفاصيل (null = النافذة مغلقة)
+  const [selectedCar, setSelectedCar] = useState<CarType | null>(null);
 
   // حالة السيارات — تأتي الآن من قاعدة بيانات Supabase
   const [cars, setCars] = useState<CarType[]>([]);
@@ -77,9 +81,10 @@ export default function App() {
   };
 
   // Triggered when a car is selected in the showcase list
-  // عند الضغط على "مشاهدة العرض": نفتح نافذة العروض بدل نافذة الحجز (أُلغيت)
-  const handleSelectCar = (_car: CarType) => {
-    setIsInventoryOpen(true);
+  // عند الضغط على "مشاهدة العرض": نفتح نافذة تفاصيل هذه السيارة تحديداً
+  const handleSelectCar = (car: CarType) => {
+    setIsInventoryOpen(false); // نغلق قائمة العروض إن كانت مفتوحة
+    setSelectedCar(car);       // ونفتح تفاصيل السيارة المختارة
   };
 
   const navLinks = [
@@ -527,6 +532,12 @@ export default function App() {
         onClose={() => setIsInventoryOpen(false)}
         onSelectCar={handleSelectCar}
         cars={cars}
+      />
+
+      {/* نافذة تفاصيل السيارة المختارة */}
+      <CarDetailsModal
+        car={selectedCar}
+        onClose={() => setSelectedCar(null)}
       />
 
       {/* Cinematic stream */}

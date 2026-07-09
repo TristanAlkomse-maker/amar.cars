@@ -1,6 +1,5 @@
 import { X, Shield, Cpu, Gauge, Globe, Award, Calendar, Car as CarIcon } from 'lucide-react';
 import { Car } from '../types';
-import { FLEET } from '../data';
 
 interface InventoryDrawerProps {
   isOpen: boolean;
