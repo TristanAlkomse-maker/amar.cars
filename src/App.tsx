@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import { AnimatePresence } from 'motion/react';
 import { 
   Shield, Award, Building, Car, Users, Sparkles, 
   Menu, X, ExternalLink, Compass, ShieldCheck, Search,
@@ -7,7 +6,6 @@ import {
 } from 'lucide-react';
 import CountUpMetric from './components/CountUpMetric';
 import VideoModal from './components/VideoModal';
-import BookingModal from './components/BookingModal';
 import InventoryDrawer from './components/InventoryDrawer';
 import SearchSection from './components/SearchSection';
 import { fetchCars, addCar, updateCar, deleteCar } from './lib/carsService';
@@ -16,9 +14,7 @@ import { Car as CarType } from './types';
 
 export default function App() {
   const [isInventoryOpen, setIsInventoryOpen] = useState(false);
-  const [isBookingOpen, setIsBookingOpen] = useState(false);
   const [isVideoOpen, setIsVideoOpen] = useState(false);
-  const [selectedCar, setSelectedCar] = useState<CarType | null>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isAdminOpen, setIsAdminOpen] = useState(false);
 
@@ -81,10 +77,9 @@ export default function App() {
   };
 
   // Triggered when a car is selected in the showcase list
-  const handleSelectCarForTestDrive = (car: CarType) => {
-    setSelectedCar(car);
-    setIsInventoryOpen(false); // Close inventory drawer
-    setIsBookingOpen(true);    // Open reservation desk
+  // عند الضغط على "مشاهدة العرض": نفتح نافذة العروض بدل نافذة الحجز (أُلغيت)
+  const handleSelectCar = (_car: CarType) => {
+    setIsInventoryOpen(true);
   };
 
   const navLinks = [
@@ -345,7 +340,7 @@ export default function App() {
           onAddCar={handleAddCar} 
           onDeleteCar={handleDeleteCar} 
           onUpdateCar={handleUpdateCar}
-          onSelectCar={handleSelectCarForTestDrive} 
+          onSelectCar={handleSelectCar} 
           isAdminOpen={isAdminOpen}
           setIsAdminOpen={setIsAdminOpen}
           isAdmin={isAdmin}
@@ -522,23 +517,9 @@ export default function App() {
       <InventoryDrawer
         isOpen={isInventoryOpen}
         onClose={() => setIsInventoryOpen(false)}
-        onSelectCar={handleSelectCarForTestDrive}
+        onSelectCar={handleSelectCar}
         cars={cars}
       />
-
-      {/* Reservation desk */}
-      <AnimatePresence>
-        {isBookingOpen && selectedCar && (
-          <BookingModal
-            isOpen={isBookingOpen}
-            onClose={() => {
-              setIsBookingOpen(false);
-              setSelectedCar(null);
-            }}
-            preselectedCar={selectedCar}
-          />
-        )}
-      </AnimatePresence>
 
       {/* Cinematic stream */}
       <VideoModal

@@ -442,7 +442,7 @@ export default function SearchSection({
           images: finalImages,
           video: newCar.video,
           accentColor: '#ef4444',
-          features: ['نظام أمان متقدم', 'إضاءة ترحيبية ذكية', 'نظام صوتي محيطي ثلاثي الأبعاد'],
+          features: [], // لم تعد تُستخدم — المميزات تأتي من وصف العرض
           importCountry: newCar.importCountry || 'ألمانيا',
           mileage: mileageStr,
           transmission: transmissionVal,
@@ -471,7 +471,7 @@ export default function SearchSection({
           images: finalImages,
           video: newCar.video,
           accentColor: '#ef4444',
-          features: ['نظام أمان متقدم', 'إضاءة ترحيبية ذكية', 'نظام صوتي محيطي ثلاثي الأبعاد'],
+          features: [], // لم تعد تُستخدم — المميزات تأتي من وصف العرض
           importCountry: newCar.importCountry || 'ألمانيا',
           mileage: mileageStr,
           transmission: transmissionVal,

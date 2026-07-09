@@ -1,4 +1,4 @@
-import { X, Shield, Cpu, Gauge, Sparkles, Globe, Award, Calendar, Car as CarIcon } from 'lucide-react';
+import { X, Shield, Cpu, Gauge, Globe, Award, Calendar, Car as CarIcon } from 'lucide-react';
 import { Car } from '../types';
 import { FLEET } from '../data';
 
@@ -119,21 +119,6 @@ export default function InventoryDrawer({
                     <Globe className="w-4 h-4 text-amber-500/80 mb-1" />
                     <span className="text-[9px] text-white/40 font-bold font-sans">دولة الاستيراد</span>
                     <span className="text-xs font-semibold text-white mt-0.5 truncate max-w-full font-sans">{car.importCountry || 'ألمانيا'}</span>
-                  </div>
-                </div>
-
-                {/* Key Features Bullets */}
-                <div className="pt-2 text-right">
-                  <div className="text-[10px] text-white/40 font-bold mb-2 uppercase flex items-center justify-end gap-1 font-sans">
-                    الميزات البارزة <Sparkles className="w-3 h-3 text-amber-500" />
-                  </div>
-                  <div className="grid grid-cols-2 gap-x-4 gap-y-1.5 direction-rtl">
-                    {car.features.map((feat, idx) => (
-                      <div key={idx} className="flex items-center justify-end gap-1.5 text-xs text-white/70">
-                        <span className="truncate">{feat}</span>
-                        <div className="w-1 h-1 rounded-full bg-amber-500/60" />
-                      </div>
-                    ))}
                   </div>
                 </div>
 
