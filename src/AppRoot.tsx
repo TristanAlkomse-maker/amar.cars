@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { BrowserRouter, Routes, Route } from 'react-router-dom';
 import App from './App';
 import CarsPage from './pages/CarsPage';
+import AdminPage from './pages/AdminPage';
 import CarDetailsModal from './components/CarDetailsModal';
 import { fetchCars, addCar, updateCar, deleteCar } from './lib/carsService';
 import { isAdminLoggedIn, watchAdminAuth } from './lib/authService';
@@ -93,6 +94,11 @@ export default function AppRoot() {
               onDeleteCar={handleDeleteCar}
             />
           }
+        />
+        {/* لوحة التحكم — صفحة مستقلة */}
+        <Route
+          path="/admin"
+          element={<AdminPage isAdmin={isAdmin} onDataChanged={loadCars} />}
         />
       </Routes>
     </BrowserRouter>

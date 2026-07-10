@@ -32,6 +32,9 @@ function fromDatabase(row: any): Car {
     mileage: row.mileage ?? undefined,
     transmission: row.transmission ?? undefined,
     fuelType: row.fuel_type ?? undefined,
+    status: (row.status ?? 'available') as 'available' | 'sold',
+    createdAt: row.created_at ?? undefined,
+    soldAt: row.sold_at ?? undefined,
   };
 }
 
@@ -61,16 +64,19 @@ function toDatabase(car: Car) {
     mileage: car.mileage ?? null,
     transmission: car.transmission ?? null,
     fuel_type: car.fuelType ?? null,
+    status: car.status ?? 'available',
+    sold_at: car.soldAt ?? null,
   };
 }
 
 // ==========================================================================
-// 1. جلب كل السيارات (القراءة) — متاح للجميع
+// 1. جلب السيارات المتاحة فقط (المباعة تُخفى عن الزوار)
 // ==========================================================================
 export async function fetchCars(): Promise<Car[]> {
   const { data, error } = await supabase
     .from('cars')
     .select('*')
+    .eq('status', 'available')                  // المباعة لا تظهر في المعرض
     .order('created_at', { ascending: false }); // الأحدث أولاً
 
   if (error) {
@@ -79,6 +85,54 @@ export async function fetchCars(): Promise<Car[]> {
   }
 
   return (data ?? []).map(fromDatabase);
+}
+
+// ==========================================================================
+// 1.ب جلب كل السيارات بما فيها المباعة — للوحة تحكم المشرف والإحصائيات
+// ==========================================================================
+export async function fetchAllCars(): Promise<Car[]> {
+  const { data, error } = await supabase
+    .from('cars')
+    .select('*')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    console.error('خطأ في جلب كل السيارات:', error.message);
+    throw new Error('تعذّر تحميل بيانات لوحة التحكم');
+  }
+
+  return (data ?? []).map(fromDatabase);
+}
+
+// ==========================================================================
+// 1.ج وضع علامة "مباعة" على سيارة — الإزالة من الموقع تعني البيع
+//     لا نحذف الصف حتى تبقى إحصائيات المبيعات دقيقة في لوحة التحكم
+// ==========================================================================
+export async function markCarSold(id: string): Promise<void> {
+  const { error } = await supabase
+    .from('cars')
+    .update({ status: 'sold', sold_at: new Date().toISOString() })
+    .eq('id', id);
+
+  if (error) {
+    console.error('خطأ في تحديث حالة السيارة:', error.message);
+    throw new Error('تعذّر إزالة العرض. تأكد من تسجيل دخولك كمشرف.');
+  }
+}
+
+// ==========================================================================
+// 1.د إرجاع سيارة مباعة إلى المعرض (تراجع عن البيع)
+// ==========================================================================
+export async function markCarActive(id: string): Promise<void> {
+  const { error } = await supabase
+    .from('cars')
+    .update({ status: 'available', sold_at: null })
+    .eq('id', id);
+
+  if (error) {
+    console.error('خطأ في إعادة العرض:', error.message);
+    throw new Error('تعذّر إعادة العرض للمعرض.');
+  }
 }
 
 // ==========================================================================

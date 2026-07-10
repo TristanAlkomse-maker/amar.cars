@@ -470,7 +470,8 @@ export default function SearchSection({
           importCountry: newCar.importCountry || 'ألمانيا',
           mileage: mileageStr,
           transmission: transmissionVal,
-          fuelType: fuelTypeVal
+          fuelType: fuelTypeVal,
+          status: cars.find(c => c.id === editingCarId)?.status ?? 'available', // نحافظ على الحالة الحالية
         };
 
         await onUpdateCar(updatedCar);
@@ -499,7 +500,8 @@ export default function SearchSection({
           importCountry: newCar.importCountry || 'ألمانيا',
           mileage: mileageStr,
           transmission: transmissionVal,
-          fuelType: fuelTypeVal
+          fuelType: fuelTypeVal,
+          status: 'available',   // العروض الجديدة تُنشر مباشرة
         };
 
         await onAddCar(createdCar);

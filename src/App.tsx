@@ -58,9 +58,20 @@ export default function App({
 
       {/* شارة عائمة: تذكّر المشرف بأنه مسجّل دخوله (تظهر في كل الصفحة) */}
       {isAdmin && (
-        <div className="fixed bottom-4 right-4 z-40 flex items-center gap-2 bg-emerald-600/90 backdrop-blur-sm text-white py-2 px-3 rounded-full shadow-lg border border-emerald-400/30" dir="rtl">
-          <div className="w-2 h-2 rounded-full bg-white animate-pulse" />
-          <span className="text-[11px] font-bold font-amiri">وضع المشرف</span>
+        <div className="fixed bottom-4 right-4 z-40 flex flex-col items-end gap-2">
+          <button
+            onClick={() => setIsAdminOpen(true)}
+            className="flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white py-2.5 px-4 rounded-full shadow-lg text-xs font-bold font-amiri transition-all"
+            title="إضافة أو تعديل عرض"
+          >
+            <SlidersHorizontal className="w-3.5 h-3.5" />
+            <span>إضافة / تعديل عرض</span>
+          </button>
+
+          <div className="flex items-center gap-2 bg-emerald-600/90 backdrop-blur-sm text-white py-2 px-3 rounded-full shadow-lg border border-emerald-400/30" dir="rtl">
+            <div className="w-2 h-2 rounded-full bg-white animate-pulse" />
+            <span className="text-[11px] font-bold font-amiri">وضع المشرف</span>
+          </div>
         </div>
       )}
       
@@ -208,16 +219,14 @@ export default function App({
                 </a>
               );
             })}
-            <button
-              onClick={() => {
-                setMobileMenuOpen(false);
-                setIsAdminOpen(true);
-              }}
+            <Link
+              to="/admin"
+              onClick={() => setMobileMenuOpen(false)}
               className="text-right text-xs tracking-widest font-semibold py-2 border-b border-white/5 text-red-400 hover:text-red-300 transition-all flex items-center gap-2 cursor-pointer"
             >
               <SlidersHorizontal className="w-3.5 h-3.5" />
-              <span style={{ fontFamily: 'Georgia', fontSize: '15px' }}>لوحة التحكم (إضافة أو تعديل العروض)</span>
-            </button>
+              <span style={{ fontFamily: 'Georgia', fontSize: '15px' }}>لوحة التحكم</span>
+            </Link>
           </nav>
           <Link
             to="/cars"

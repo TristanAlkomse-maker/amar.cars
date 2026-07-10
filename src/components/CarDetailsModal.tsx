@@ -49,7 +49,7 @@ export default function CarDetailsModal({ car, onClose }: CarDetailsModalProps) 
   const prevImage = () => setActiveImage((i) => (i - 1 + gallery.length) % gallery.length);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-start justify-center p-4 overflow-y-auto">
       {/* الخلفية المعتمة — الضغط عليها يغلق النافذة */}
       <div
         className="fixed inset-0 bg-black/85 backdrop-blur-sm"

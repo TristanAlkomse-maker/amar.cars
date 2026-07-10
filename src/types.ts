@@ -22,20 +22,11 @@ export interface Car {
   mileage?: string;
   transmission?: 'أتوماتيك' | 'يدوي';
   fuelType?: 'بنزين' | 'نافطه' | 'كهرباء';
-}
 
-export interface Booking {
-  id: string;
-  carId: string;
-  carName: string;
-  name: string;
-  email: string;
-  phone: string;
-  date: string;
-  time: string;
-  licenseNumber: string;
-  ticketNumber: string;
-  status: 'confirmed' | 'pending' | 'cancelled';
+  // حالة العرض: متاح للعرض، أو مباع (يُخفى عن الزوار ويُحسب في الإحصائيات)
+  status: 'available' | 'sold';
+  soldAt?: string;   // تاريخ البيع (ISO) — يُملأ عند وضع علامة "بيعت"
+  createdAt?: string; // تاريخ الإضافة (ISO) — لإحصائيات هذا الشهر
 }
 
 export interface Metric {
