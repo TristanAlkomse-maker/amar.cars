@@ -1,0 +1,12 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+# مهم جداً لتطبيقات React مع react-router:
+# بدون هذه القاعدة، فتح رابط مثل /cars مباشرة أو تحديث الصفحة عليه
+# يعطي خطأ 404، لأن Netlify يبحث عن ملف اسمه cars.html وهو غير موجود.
+# هذه القاعدة تقول: أرسل كل الطلبات إلى index.html ودع React يتولّى التوجيه.
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200

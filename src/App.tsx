@@ -1,4 +1,5 @@
-import React, { useState, useEffect } from 'react';
+import { useState, type CSSProperties } from 'react';
+import { Link } from 'react-router-dom';
 import { 
   Shield, Award, Building, Car, Users, Sparkles, 
   Menu, X, ExternalLink, Compass, ShieldCheck, Search,
@@ -7,84 +8,42 @@ import {
 import CountUpMetric from './components/CountUpMetric';
 import VideoModal from './components/VideoModal';
 import InventoryDrawer from './components/InventoryDrawer';
-import CarDetailsModal from './components/CarDetailsModal';
 import SearchSection from './components/SearchSection';
-import { fetchCars, addCar, updateCar, deleteCar } from './lib/carsService';
-import { isAdminLoggedIn, watchAdminAuth } from './lib/authService';
 import { Car as CarType } from './types';
 
-export default function App() {
+interface AppProps {
+  cars: CarType[];
+  isLoading: boolean;
+  loadError: string;
+  onRetry: () => void;
+  isAdmin: boolean;
+  onSelectCar: (car: CarType) => void;
+  onAddCar: (car: CarType) => Promise<void>;
+  onUpdateCar: (car: CarType) => Promise<void>;
+  onDeleteCar: (id: string) => Promise<void>;
+}
+
+export default function App({
+  cars, isLoading, loadError, onRetry, isAdmin,
+  onSelectCar, onAddCar, onUpdateCar, onDeleteCar,
+}: AppProps) {
   const [isInventoryOpen, setIsInventoryOpen] = useState(false);
   const [isVideoOpen, setIsVideoOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [isAdminOpen, setIsAdminOpen] = useState(false);
 
-  // السيارة المعروضة في نافذة التفاصيل (null = النافذة مغلقة)
-  const [selectedCar, setSelectedCar] = useState<CarType | null>(null);
+  // في الصفحة الرئيسية نعرض 6 سيارات فقط كمعاينة سريعة
+  const featuredCars = cars.slice(0, 6);
 
-  // حالة السيارات — تأتي الآن من قاعدة بيانات Supabase
-  const [cars, setCars] = useState<CarType[]>([]);
-  const [isLoading, setIsLoading] = useState(true);   // هل ما زلنا نحمّل البيانات؟
-  const [loadError, setLoadError] = useState('');      // رسالة خطأ إن فشل التحميل
-
-  // هل المشرف مسجّل دخوله؟ نستخدمها لإظهار/إخفاء أزرار الإدارة (حذف/تعديل)
-  const [isAdmin, setIsAdmin] = useState(false);
-
-  // عند فتح الموقع: نتحقق من وجود جلسة مشرف، ونراقب أي تغيّر لاحق (دخول/خروج)
-  useEffect(() => {
-    isAdminLoggedIn().then(setIsAdmin);
-    const unsubscribe = watchAdminAuth(setIsAdmin);
-    return unsubscribe; // إلغاء المراقبة عند إغلاق المكوّن
-  }, []);
-
-  // نحمّل السيارات من قاعدة البيانات مرة واحدة عند فتح الموقع
-  const loadCars = async () => {
-    setIsLoading(true);
-    setLoadError('');
-    try {
-      const data = await fetchCars();
-      setCars(data);
-    } catch (err) {
-      setLoadError('تعذّر تحميل السيارات. تأكد من اتصالك بالإنترنت وحاول مرة أخرى.');
-    } finally {
-      setIsLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    loadCars();
-  }, []);
-
-  // إضافة سيارة: نحفظها في قاعدة البيانات ثم نحدّث الشاشة
-  const handleAddCar = async (newCar: CarType) => {
-    const savedCar = await addCar(newCar); // قد يرمي خطأ يُعالَج في SearchSection
-    setCars((prev) => [savedCar, ...prev]);
-  };
-
-  // حذف سيارة من قاعدة البيانات ثم من الشاشة
-  const handleDeleteCar = async (id: string) => {
-    await deleteCar(id);
-    setCars((prev) => prev.filter((car) => car.id !== id));
-  };
-
-  // تعديل سيارة في قاعدة البيانات ثم في الشاشة
-  const handleUpdateCar = async (updatedCar: CarType) => {
-    const savedCar = await updateCar(updatedCar);
-    setCars((prev) => prev.map((car) => (car.id === savedCar.id ? savedCar : car)));
-  };
-
+  // تمرير سلس إلى قسم البحث في الصفحة الرئيسية
   const handleScrollToSearch = () => {
-    const el = document.getElementById('search-section');
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-    }
+    document.getElementById('search-section')?.scrollIntoView({ behavior: 'smooth' });
   };
 
-  // Triggered when a car is selected in the showcase list
-  // عند الضغط على "مشاهدة العرض": نفتح نافذة تفاصيل هذه السيارة تحديداً
+  // عند الضغط على "مشاهدة العرض": نغلق المعاينة ونطلب من AppRoot فتح التفاصيل
   const handleSelectCar = (car: CarType) => {
-    setIsInventoryOpen(false); // نغلق قائمة العروض إن كانت مفتوحة
-    setSelectedCar(car);       // ونفتح تفاصيل السيارة المختارة
+    setIsInventoryOpen(false);
+    onSelectCar(car);
   };
 
   const navLinks = [
@@ -224,7 +183,7 @@ export default function App() {
         <div className="relative z-30 bg-[#0a0a0a]/95 border-b border-white/5 backdrop-blur-md px-6 py-6 space-y-4 animate-fade-in">
           <nav dir="rtl" className="flex flex-col gap-4" style={{ lineHeight: '38px', fontSize: '18px' }}>
             {navLinks.map((link, index) => {
-              const linkStyle: React.CSSProperties = {
+              const linkStyle: CSSProperties = {
                 fontFamily: 'Georgia',
                 fontSize: '15px',
                 ...(index === 3 ? { lineHeight: '16px' } : {})
@@ -260,15 +219,13 @@ export default function App() {
               <span style={{ fontFamily: 'Georgia', fontSize: '15px' }}>لوحة التحكم (إضافة أو تعديل العروض)</span>
             </button>
           </nav>
-          <button
-            onClick={() => {
-              setMobileMenuOpen(false);
-              setIsInventoryOpen(true);
-            }}
-            className="w-full bg-red-500 hover:bg-red-600 text-white text-xs font-bold tracking-widest py-3.5 rounded-sm transition-all text-center uppercase"
+          <Link
+            to="/cars"
+            onClick={() => setMobileMenuOpen(false)}
+            className="block w-full bg-red-500 hover:bg-red-600 text-white text-xs font-bold tracking-widest py-3.5 rounded-sm transition-all text-center uppercase"
           >
             مشاهدة العروض
-          </button>
+          </Link>
         </div>
       )}
 
@@ -301,13 +258,13 @@ export default function App() {
           <div className="flex flex-col sm:flex-row items-center justify-center gap-4 pt-2">
             
             {/* Primary Action */}
-            <button
-              onClick={() => setIsInventoryOpen(true)}
+            <Link
+              to="/cars"
               className="bg-transparent border border-white/20 hover:border-white text-white hover:bg-white/10 text-sm sm:text-base font-bold font-mono tracking-[0.2em] py-4 px-8 sm:px-12 transition-all duration-300 uppercase rounded-[4px] cursor-pointer hover:-translate-y-0.5"
               style={{ fontSize: '16px' }}
             >
               مشاهدة العروض
-            </button>
+            </Link>
 
             {/* Secondary Action */}
             <button
@@ -338,7 +295,7 @@ export default function App() {
           <AlertCircle className="w-10 h-10 text-red-500/80" />
           <span className="font-amiri text-white/80 font-bold">{loadError}</span>
           <button
-            onClick={loadCars}
+            onClick={onRetry}
             className="bg-red-600 hover:bg-red-700 text-white text-sm font-bold font-amiri py-2.5 px-6 rounded-sm transition-all"
           >
             إعادة المحاولة
@@ -350,9 +307,9 @@ export default function App() {
       {!isLoading && !loadError && (
         <SearchSection 
           cars={cars} 
-          onAddCar={handleAddCar} 
-          onDeleteCar={handleDeleteCar} 
-          onUpdateCar={handleUpdateCar}
+          onAddCar={onAddCar} 
+          onDeleteCar={onDeleteCar} 
+          onUpdateCar={onUpdateCar}
           onSelectCar={handleSelectCar} 
           isAdminOpen={isAdminOpen}
           setIsAdminOpen={setIsAdminOpen}
@@ -526,18 +483,13 @@ export default function App() {
 
       {/* 6. MODAL & SHOWROOM LAYOVER MODULES */}
       
-      {/* Showroom list */}
+      {/* معاينة سريعة — تعرض 6 عروض مميزة فقط، مع رابط لصفحة كل العروض */}
       <InventoryDrawer
         isOpen={isInventoryOpen}
         onClose={() => setIsInventoryOpen(false)}
         onSelectCar={handleSelectCar}
-        cars={cars}
-      />
-
-      {/* نافذة تفاصيل السيارة المختارة */}
-      <CarDetailsModal
-        car={selectedCar}
-        onClose={() => setSelectedCar(null)}
+        cars={featuredCars}
+        totalCount={cars.length}
       />
 
       {/* Cinematic stream */}

@@ -25,3 +25,22 @@
 ::-webkit-scrollbar-thumb:hover {
   background: #c5a880/60;
 }
+
+/* حقول الفلاتر في صفحة العروض — نمط موحّد */
+.filter-input {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.05);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  color: white;
+  border-radius: 2px;
+  padding: 0.625rem 0.75rem;
+  outline: none;
+  font-size: 0.8125rem;
+  transition: border-color 0.2s;
+}
+.filter-input:focus {
+  border-color: #ef4444;
+}
+.filter-input::placeholder {
+  color: rgba(255, 255, 255, 0.3);
+}

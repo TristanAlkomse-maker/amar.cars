@@ -1,11 +1,13 @@
-import { X, Shield, Cpu, Gauge, Globe, Award, Calendar, Car as CarIcon } from 'lucide-react';
+import { X, Shield, Cpu, Gauge, Globe, Award, Calendar, Car as CarIcon, ArrowLeft } from 'lucide-react';
+import { Link } from 'react-router-dom';
 import { Car } from '../types';
 
 interface InventoryDrawerProps {
   isOpen: boolean;
   onClose: () => void;
   onSelectCar: (car: Car) => void;
-  cars: Car[];
+  cars: Car[];         // العروض المميزة المعروضة هنا (معاينة سريعة)
+  totalCount?: number; // العدد الكلي للعروض (لعرض "عرض الكل")
 }
 
 export default function InventoryDrawer({
@@ -13,6 +15,7 @@ export default function InventoryDrawer({
   onClose,
   onSelectCar,
   cars,
+  totalCount,
 }: InventoryDrawerProps) {
   if (!isOpen) return null;
 
@@ -32,7 +35,7 @@ export default function InventoryDrawer({
           <div className="flex flex-col text-right">
             <span className="text-[10px] tracking-[0.1em] font-bold text-amber-500 font-sans">صالة العرض</span>
             <span className="text-lg font-bold text-white tracking-wide mt-1 font-sans">
-              أسطول السيارات المتوفرة
+              عروض مميزة
             </span>
           </div>
           <button 
@@ -133,7 +136,28 @@ export default function InventoryDrawer({
               </div>
             </div>
           ))}
+
+          {/* حالة عدم وجود عروض */}
+          {cars.length === 0 && (
+            <div className="text-center py-16 text-white/40 font-amiri text-sm">
+              لا توجد عروض متاحة حالياً.
+            </div>
+          )}
         </div>
+
+        {/* تذييل: رابط لصفحة كل العروض مع الفلاتر */}
+        {totalCount !== undefined && totalCount > 0 && (
+          <div className="p-5 border-t border-white/5 bg-[#0a0a0a] shrink-0">
+            <Link
+              to="/cars"
+              onClick={onClose}
+              className="w-full bg-red-600 hover:bg-red-700 text-white text-sm font-bold font-amiri py-3 px-4 rounded-sm transition-all flex items-center justify-center gap-2"
+            >
+              <span>عرض جميع العروض ({totalCount}) مع خيارات البحث</span>
+              <ArrowLeft className="w-4 h-4" />
+            </Link>
+          </div>
+        )}
       </div>
     </div>
   );
